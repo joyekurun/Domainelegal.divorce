@@ -1,7 +1,7 @@
 import sys
 import os; os.makedirs('shots',exist_ok=True)
 from playwright.sync_api import sync_playwright
-url=''file://'+__import__('os').path.abspath(__import__('os').path.join(__import__('os').path.dirname(__file__),'..','index.html'))'
+url='file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','index.html'))
 errs=[]
 with sync_playwright() as p:
     b=p.chromium.launch()
