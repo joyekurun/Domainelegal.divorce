@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Domaine Legal – Divorce petition prototype</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/libre-baskerville@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/libre-baskerville@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito-sans@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito-sans@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito-sans@5/700.css">
+<style>
+:root{
+  --ink:#1A2230;--muted:#6C675E;--line:#E3DACB;--paper:#F6F1E8;--surface:#FFFDF9;--white:#fff;
+  --chrome:#0F2F30;--chrome2:#173F40;--chromeLine:#255152;--ivory:#F3ECDF;
+  --teal:#1F5F60;--tealSoft:#E5F0EF;--gold:#A9834A;--goldSoft:#F2E8D6;
+  --danger:#B91C1C;--success:#047857;--deadline:#F59E0B;--hearing:#EF4444;
+  --serif:'Libre Baskerville',Georgia,serif;--sans:'Nunito Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--sans);font-size:14px;color:var(--ink);background:var(--paper);min-width:1024px}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
+.app{display:flex;min-height:100vh}
+/* sidebar */
+.side{width:240px;flex:none;background:var(--chrome);color:var(--ivory);display:flex;flex-direction:column;padding:20px 14px;position:sticky;top:0;height:100vh}
+.logo{text-align:center;padding-bottom:16px;border-bottom:1px solid var(--gold);margin-bottom:14px}
+.logo .mono{font-family:var(--serif);font-size:40px;color:#5FA8A6;letter-spacing:-4px;line-height:1}
+.logo .name{font-family:var(--serif);font-size:17px;color:#5FA8A6;letter-spacing:.5px;margin-top:4px}
+.logo .sub{font-size:9.5px;letter-spacing:3px;color:var(--ivory);opacity:.8;margin-top:2px}
+.navg{font-size:9.5px;font-weight:700;letter-spacing:2.2px;color:var(--gold);text-transform:uppercase;margin:14px 10px 6px}
+.nav{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:3px;color:var(--ivory);font-size:13.5px;cursor:pointer;border:0;background:none;width:100%;text-align:left}
+.nav:hover{background:var(--chrome2)}
+.nav.active{background:var(--chrome2);box-shadow:inset 2px 0 0 var(--gold)}
+.nav .ico{width:16px;opacity:.85;text-align:center}
+.nav .cnt{margin-left:auto;background:var(--gold);color:var(--chrome);font-size:10px;font-weight:700;border-radius:9px;padding:1px 6px}
+.side .spacer{flex:1}
+.user{border-top:1px solid var(--gold);padding-top:14px;display:flex;align-items:center;gap:10px;font-size:13px}
+.avatar{width:34px;height:34px;border-radius:50%;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:12px}
+.role{margin-left:auto;background:var(--chrome2);color:var(--ivory);border:1px solid var(--chromeLine);border-radius:3px;font-size:11px;padding:3px 4px}
+/* main */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{height:48px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 40px;background:var(--paper);position:sticky;top:0;z-index:5}
+.crumb-eb{font-size:9.5px;font-weight:700;letter-spacing:2.2px;color:var(--gold);text-transform:uppercase}
+.crumb{font-family:var(--serif);font-size:16px}
+.demo{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--gold);border:1px solid var(--gold);padding:2px 7px;border-radius:2px;text-transform:uppercase}
+.date{font-family:var(--serif);font-style:italic;font-size:13px;color:var(--muted)}
+.content{padding:24px 40px 60px;max-width:1180px;width:100%}
+h1{font-family:var(--serif);font-weight:400;font-size:26px;margin:0}
+.sub{color:var(--muted);margin-top:6px}
+.ph{display:flex;align-items:flex-end;gap:16px;margin-bottom:18px}
+.ph .l{flex:1}
+.ph .tr{display:flex;align-items:center;gap:12px}
+/* stepper */
+.steps{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap}
+.step{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:2px;padding:6px 12px;font-size:12px;color:var(--muted)}
+.step b{font-weight:700}
+.step.done{color:var(--ink);cursor:pointer}.step.done b{color:var(--teal)}
+.step.cur{background:var(--chrome);border-color:var(--chrome);color:var(--ivory)}
+.step.can{cursor:pointer}
+/* cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:3px;box-shadow:0 1px 2px rgba(26,34,48,.04);margin-bottom:24px;overflow:hidden}
+.ch{display:flex;align-items:flex-end;padding:16px 24px 14px;border-bottom:1px solid var(--line)}
+.ch .eb{font-size:10.5px;font-weight:700;letter-spacing:2.2px;color:var(--gold);text-transform:uppercase}
+.ch .t{font-family:var(--serif);font-size:18px;margin-top:4px}
+.ch .lk{margin-left:auto;color:var(--teal);font-size:12px;background:none;border:0;padding:0}
+.cb{padding:20px 24px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:16px}.row>*{flex:1;min-width:0}
+.cols{display:flex;gap:24px;align-items:flex-start}.cols>.grow{flex:1;min-width:0}
+/* fields */
+.f label{display:block;font-size:10.5px;font-weight:700;letter-spacing:1.8px;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+.f input,.f select,.f textarea{width:100%;background:var(--white);border:1px solid var(--line);border-radius:3px;padding:9px 12px;outline:none}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--teal);box-shadow:0 0 0 2px var(--tealSoft)}
+.f .hint{font-size:12px;color:var(--muted);margin-top:5px}
+.f.miss input,.f.miss select{border-color:var(--deadline);background:#FFFBF2}
+.req{color:var(--danger)}
+textarea{resize:vertical;min-height:40px}
+/* buttons */
+.btn{border:1px solid var(--line);background:var(--white);color:var(--ink);font-weight:700;font-size:12px;letter-spacing:.3px;padding:8px 14px;border-radius:3px}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--chrome);border-color:var(--chrome);color:var(--ivory);box-shadow:inset 0 -2px 0 var(--gold)}
+.btn.pri:hover{background:var(--chrome2)}
+.btn.danger{color:var(--danger)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:5px 10px;font-size:11.5px}
+.foot{display:flex;gap:8px;align-items:center;margin-top:4px}.foot .gap{flex:1}
+/* badges, notes */
+.badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;padding:3px 8px;border-radius:2px;background:var(--goldSoft);color:var(--gold);white-space:nowrap}
+.badge.teal{background:var(--tealSoft);color:var(--teal)}
+.badge.ok{background:var(--tealSoft);color:var(--success)}
+.badge.red{background:#FBEAEA;color:var(--danger)}
+.badge.grey{background:var(--paper);color:var(--muted)}
+.note{background:var(--goldSoft);padding:12px 16px;border-radius:3px;font-size:12.5px}
+.note.teal{background:var(--tealSoft)}
+.note.red{background:var(--white);border:1px solid var(--danger);color:var(--danger);font-weight:600}
+/* segmented */
+.seg{display:inline-flex;background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:3px}
+.seg button{border:0;background:none;padding:6px 14px;font-size:12px;font-weight:700;color:var(--muted);border-radius:2px}
+.seg button.on{background:var(--chrome);color:var(--ivory)}
+/* type tiles */
+.tiles{display:flex;gap:16px}
+.tile{flex:1;border:1px solid var(--line);background:var(--white);border-radius:3px;padding:20px;display:flex;flex-direction:column;gap:9px;cursor:pointer;text-align:left}
+.tile:hover{border-color:var(--teal)}
+.tile.on{background:var(--tealSoft);border:2px solid var(--teal);padding:19px}
+.tile .tt{display:flex;gap:10px;align-items:center;font-family:var(--serif);font-size:18px}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);flex:none}
+.tile.on .dot{border-color:var(--teal);background:var(--teal)}
+.tile .who{font-weight:700;font-size:12px;color:var(--teal)}
+.eyeb{font-size:10.5px;font-weight:700;letter-spacing:2px;color:var(--gold);text-transform:uppercase}
+.tile ul{margin:0;padding-left:16px;line-height:1.7}
+/* tables */
+table{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line)}
+th{text-align:left;font-size:10.5px;font-weight:700;letter-spacing:1.6px;color:var(--muted);text-transform:uppercase;background:var(--paper);padding:9px 12px;border-bottom:1px solid var(--line)}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.inc{table-layout:fixed}td textarea.what{width:100%;border:1px solid transparent;background:transparent;padding:6px 8px;border-radius:3px;line-height:1.4}td textarea.what:hover{border-color:var(--line)}td textarea.what:focus{border-color:var(--teal);background:var(--white);outline:none}
+.eyeb{white-space:nowrap}
+td input,td select{width:100%;border:1px solid transparent;background:transparent;padding:6px 8px;border-radius:3px}
+td input:hover,td select:hover{border-color:var(--line)}
+td input:focus,td select:focus{border-color:var(--teal);background:var(--white);outline:none}
+.list tr{cursor:pointer}.list tr:hover td{background:var(--paper)}
+/* facts */
+.para{display:flex;gap:10px;align-items:flex-start}
+.para .n{font-weight:700;color:var(--gold);width:22px;padding-top:9px;text-align:right}
+.para textarea{flex:1;border:1px solid var(--line);border-radius:3px;padding:8px 12px;min-height:38px;background:var(--white);line-height:1.45}
+.para .auto{flex:1;border:1px solid var(--line);border-radius:3px;padding:8px 12px;background:var(--paper);color:var(--muted);line-height:1.45}
+.para .x{border:0;background:none;color:var(--muted);font-size:16px;padding:6px}
+/* check */
+.chk{display:flex;align-items:center;gap:10px;cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--chrome)}
+.chk .let{margin-left:auto;font-family:var(--serif);font-size:18px;color:var(--gold);width:20px;text-align:right}
+/* stat */
+.stat{background:var(--tealSoft);padding:14px 16px;border-radius:3px}
+.stat .v{font-family:var(--serif);font-size:26px}
+/* agreement */
+.sec{padding:12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.sec:first-child{border-top:0;padding-top:0}
+.sec .hd{display:flex;align-items:center;gap:12px}
+.sec .hd b{flex:1}
+/* checklist */
+.ck{display:flex;gap:12px;align-items:center;border:1px solid var(--line);background:var(--white);border-radius:3px;padding:10px 12px}
+.ck.miss{background:var(--goldSoft)}
+.thumb{width:40px;height:50px;border:1px solid var(--line);border-radius:2px;background:var(--paper);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);flex:none}
+.ck .mid{flex:1;display:flex;flex-direction:column;gap:5px}
+.ck .mid input{border:1px solid var(--line);border-radius:3px;padding:6px 10px;font-size:12.5px}
+.docrow{display:flex;align-items:center;gap:12px;padding:12px 24px;border-bottom:1px solid var(--line)}
+.ficon{width:18px;height:22px;border:1px solid var(--line);border-bottom:5px solid #C0392B;border-radius:1px;background:var(--white);flex:none}
+.docrow .nm{flex:1}.docrow .nm div:last-child{font-size:12px;color:var(--muted)}
+/* stages */
+.stage{display:flex;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.stage:first-child{border-top:0}
+.sdot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--white);flex:none}
+.stage.done .sdot{background:var(--success);border-color:var(--success)}
+.stage.cur .sdot{background:var(--deadline);border-color:var(--deadline)}
+.stage .txt{flex:1}.stage .txt div:last-child{font-size:12px;color:var(--muted)}
+.stage.next .txt div:first-child{color:var(--muted)}
+.stage.cur .txt div:first-child{font-weight:700}
+.agenda{display:flex;gap:14px;padding:12px 24px;border-bottom:1px solid var(--line)}
+.agenda .d{width:92px;font-size:12px}.agenda .d b{display:block;font-size:12.5px}
+.kd{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(15,47,48,.45);display:flex;justify-content:center;align-items:flex-start;padding:30px;z-index:20;overflow:auto}
+.modal{background:var(--surface);border-radius:3px;width:900px;max-width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.mh{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.mh .t{font-family:var(--serif);font-size:18px;flex:1}
+.tabs{display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);border-bottom:0;background:var(--paper);padding:7px 12px;font-size:12px;font-weight:700;color:var(--muted);border-radius:3px 3px 0 0}
+.tabs button.on{background:var(--white);color:var(--ink)}
+.sheet{background:var(--white);margin:20px auto;width:680px;padding:56px 64px;box-shadow:0 1px 4px rgba(0,0,0,.12);font-family:'Times New Roman',Times,serif;font-size:14.5px;line-height:1.55;color:#111}
+.sheet .c{text-align:center}.sheet .r{text-align:right}
+.sheet .b{font-weight:bold}.sheet .u{text-decoration:underline}
+.sheet ol{padding-left:28px}.sheet li{margin-bottom:8px}
+.sheet .blank{background:#FFF3C4;padding:0 3px}
+.sheet .party{margin:6px 0 2px}
+.sheet .gap{height:14px}
+/* toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--chrome);color:var(--ivory);padding:10px 18px;border-radius:3px;font-weight:600;box-shadow:inset 0 -2px 0 var(--gold),0 4px 16px rgba(0,0,0,.2);z-index:30}
+/* notes panel */
+.notesBtn{position:fixed;right:20px;bottom:20px;z-index:15}
+.notes{position:fixed;right:20px;bottom:64px;width:340px;background:var(--surface);border:1px solid var(--line);border-radius:3px;box-shadow:0 8px 30px rgba(0,0,0,.18);z-index:15;display:flex;flex-direction:column}
+.notes .nh{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center}
+.notes .nh b{font-family:var(--serif);font-weight:400;font-size:16px;flex:1}
+.notes .nb{padding:12px 14px;display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto}
+.notes .item{font-size:12.5px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.notes .item i{display:block;color:var(--gold);font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.notes textarea{width:100%;border:1px solid var(--line);border-radius:3px;padding:8px;min-height:60px}
+.muted{color:var(--muted)}.small{font-size:12px}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.newgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.newtile{border:1px solid var(--line);background:var(--white);border-radius:3px;padding:20px;text-align:left;display:flex;flex-direction:column;gap:8px}
+.newtile:hover{border-color:var(--teal)}
+.newtile .t{font-family:var(--serif);font-size:18px}
+.newtile.off{opacity:.55;cursor:not-allowed}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="main">
+    <div class="top" id="top"></div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+<div id="layer"></div>
+<button class="btn notesBtn" id="notesBtn">✎ Test notes</button>
+<div id="notesPanel"></div>
+
+<script>
+/* ============ Domaine Legal – Divorce petition prototype ============
+   Dummy data only. All state lives in memory (reload = reset).        */
+
+const TODAY = new Date('2026-12-14T09:00:00');
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DISTRICTS=['Black River','Flacq','Grand Port','Moka','Pamplemousses','Plaines Wilhems','Port Louis','Rivière du Rempart','Savanne'];
+const STEPS=['Type','Client & parties','Marriage & children','Type details','Documents','Court stages'];
+const TYPES={
+  rupture:{name:'Rupture de la vie commune',short:'Rupture',badge:'',who:'One spouse petitions · the other is the Respondent',ground:'Ground: conjugal life has ended (separated in fact).',docs:['Petition','List of Witnesses','Order','Notice in Denunciation']},
+  fault:{name:'Fault (faute)',short:'Fault',badge:'red',who:'One spouse petitions · the other is the Respondent',ground:'Ground: the Respondent’s misconduct (“injures graves”). Opens as a restricted file.',docs:['Petition with lettered prayer','List of Witnesses','Order','Notice in Denunciation']},
+  mutual:{name:'Mutual consent',short:'Mutual consent',badge:'teal',who:'Both spouses petition together',ground:'Ground: both agree, with an Agreement on the consequences (art. 238-3).',docs:['Petition + joint declaration','Agreement (Annexure A)','List of Witnesses','Order']}
+};
+const CLIENTS=[
+  {id:'c1',code:'DL-0142-12-2026',name:'Jane DOE',born:'SMITH',dob:'1994-05-10',sex:'W',occ:'Teacher',addr:'Royal Road, Curepipe'},
+  {id:'c2',code:'DL-0143-12-2026',name:'Mary ROE',born:'BROWN',dob:'1998-02-20',sex:'W',occ:'Shop assistant',addr:'Royal Road, Goodlands'},
+  {id:'c3',code:'DL-0144-12-2026',name:'Peter POE',born:'',dob:'1985-11-03',sex:'H',occ:'Engineer',addr:'Avenue des Palmiers, Quatre Bornes'}
+];
+const STAFF={attorney:'Attorney A. Example',counsel:'Me. C. Example'};
+const AGR=[
+  ['belongings','1. Residence and personal belongings','Each has taken their belongings','The Parties agree that they have each taken possession of their respective personal belongings.'],
+  ['property','2. Immoveable property','None','There is no immoveable property for any arrangement to be made.'],
+  ['children','3a. Children','No children','No child was born from the said marriage and as such no arrangement needs to be made by either party.'],
+  ['livelihood','3b. Livelihood','Each responsible for own','Both Petitioners assume full financial responsibility for their respective livelihood.'],
+  ['debts','3c. Joint loans and debts','None','The Parties have not contracted any joint loans or credit facilities and are not jointly indebted to any entity.'],
+  ['alimony','3d. Alimony','None payable','Neither Party will have to pay alimony to the other.']
+];
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+function getP(o,p){return p.split('.').reduce((a,k)=>a==null?a:a[k],o)}
+function setP(o,p,v){const k=p.split('.');const last=k.pop();const t=k.reduce((a,x)=>a[x],o);t[last]=v}
+function d(s){return s?new Date(s+'T00:00:00'):null}
+function age(dob){const b=d(dob);if(!b)return null;let a=TODAY.getFullYear()-b.getFullYear();const m=TODAY.getMonth()-b.getMonth();if(m<0||(m===0&&TODAY.getDate()<b.getDate()))a--;return a}
+function monthsBetween(a,b){return (b.getFullYear()-a.getFullYear())*12+(b.getMonth()-a.getMonth())-(b.getDate()<a.getDate()?1:0)}
+function dur(from){const f=d(from);if(!f)return null;const m=monthsBetween(f,TODAY);if(m<0)return null;return {y:Math.floor(m/12),m:m%12,total:m}}
+function ord(n){const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
+function longDate(s){const x=d(s);return x?`${ord(x.getDate())} day of ${MONTHS[x.getMonth()]} ${x.getFullYear()}`:'____'}
+function niceDate(s){const x=d(s);return x?`${x.getDate()} ${MONTHS[x.getMonth()]} ${x.getFullYear()}`:'—'}
+function slash(s){const x=d(s);return x?`${String(x.getDate()).padStart(2,'0')}/${String(x.getMonth()+1).padStart(2,'0')}/${x.getFullYear()}`:'__/__/____'}
+function blank(v,ph='________'){return v?esc(v):`<span class="blank">${ph}</span>`}
+function pron(p){return p.sex==='H'?{obj:'him',pos:'his',sub:'he',spouse:'husband'}:{obj:'her',pos:'her',sub:'she',spouse:'wife'}}
+let uid=100;const newId=p=>p+(++uid);
+
+/* ---------- data model ---------- */
+function emptyParty(sex){return {name:'',born:'',dob:'',sex,occ:'',nat:'Mauritian',addr:'',nic:''}}
+function newMatter(){
+  return {id:newId('m'),type:null,clientId:'',p1:emptyParty('W'),p2:emptyParty('H'),
+    marriage:{date:'',mcNo:'',mcYear:'',office:'',district:'',regime:'Separation of goods'},
+    hasChildren:false,children:[],
+    rupture:{cohab:'',ended:'',recon:'No',facts:['']},
+    fault:{incidents:[{date:'',what:'',cat:'Violence',ev:''}],req:{custody:{},maintenance:false,access:false,home:false}},
+    mutual:Object.fromEntries(AGR.map(a=>[a[0],{custom:false,text:''}])),
+    witnesses:'',scans:{},attorney:STAFF.attorney,counsel:STAFF.counsel,
+    status:'Draft',note:'',step:0,stage:0,hearing:'',history:[]};
+}
+function demo(){
+  const a=newMatter();Object.assign(a,{type:'rupture',clientId:'c1',step:4});
+  Object.assign(a.p1,{name:'Jane DOE',born:'SMITH',dob:'1994-05-10',sex:'W',occ:'Teacher',addr:'Royal Road, Curepipe'});
+  Object.assign(a.p2,{name:'John DOE',dob:'1990-02-02',sex:'H',occ:'Accountant',addr:'Shivala Lane, Quatre Bornes'});
+  Object.assign(a.marriage,{date:'2020-03-15',mcNo:'123',mcYear:'2020',office:'Rose Hill',district:'Plaines Wilhems',regime:'Separation of goods'});
+  a.hasChildren=true;a.children=[{name:'Alex DOE',dob:'2021-06-03'}];
+  Object.assign(a.rupture,{cohab:'2019',ended:'2023-09-30',recon:'Yes',facts:['In or about 2019, prior to the civil marriage, the parties lived together at Royal Road, Curepipe.','Conjugal life was harmonious for about one year.','Thereafter the Respondent lost interest in the marriage and the parties grew distant from each other. Your Petitioner made several efforts to rekindle the marriage but to no avail.']});
+  a.scans={marriage:{ok:true,detail:'M.C. 123 of 2020 · Rose Hill'},nic1:{ok:true,detail:'Checked against client record'},bc0:{ok:true,detail:'Born 3 June 2021'}};
+
+  const b=newMatter();Object.assign(b,{type:'fault',clientId:'c2',step:4,status:'Awaiting approval'});
+  Object.assign(b.p1,{name:'Mary ROE',born:'BROWN',dob:'1998-02-20',sex:'W',occ:'Shop assistant',addr:'Royal Road, Goodlands'});
+  Object.assign(b.p2,{name:'Richard ROE',dob:'1992-07-11',sex:'H',occ:'Driver',addr:'Royal Road, Petit Raffray'});
+  Object.assign(b.marriage,{date:'2022-03-15',mcNo:'41',mcYear:'2022',office:'Goodlands',district:'Rivière du Rempart',regime:'Community of goods'});
+  b.hasChildren=true;b.children=[{name:'Sam ROE',dob:'2025-06-03'}];
+  b.fault.incidents=[{date:'May 2022',what:'the Respondent would frequently quarrel with the Petitioner without any reasonable cause and failed to contribute towards the household expenses',cat:'Financial',ev:''},{date:'June 2023',what:'the Respondent assaulted the Petitioner at the matrimonial home',cat:'Violence',ev:'Police report ref. 123/23'},{date:'September 2024',what:'the Petitioner left the matrimonial home following the Respondent’s continued insults and aggressive behaviour',cat:'Verbal abuse',ev:'FPU ref. 45/24'}];
+  b.fault.req={custody:{0:true},maintenance:true,access:false,home:false};
+  b.scans={marriage:{ok:true,detail:'M.C. 41 of 2022 · Goodlands'},nic1:{ok:true,detail:''},nic2:{ok:true,detail:''},bc0:{ok:true,detail:''},police:{ok:true,detail:'Ref. 123/23'},fpu:{ok:true,detail:'Ref. 45/24'}};
+  b.history=[{who:'Law clerk',what:'Sent for approval',when:'12 Dec 2026'}];
+
+  const c=newMatter();Object.assign(c,{type:'mutual',clientId:'c3',step:5,status:'Approved',stage:3,hearing:'2027-02-12'});
+  Object.assign(c.p1,{name:'Peter POE',dob:'1985-11-03',sex:'H',occ:'Engineer',addr:'Avenue des Palmiers, Quatre Bornes',nic:'(on file)'});
+  Object.assign(c.p2,{name:'Anna POE',born:'LANE',dob:'1988-04-21',sex:'W',occ:'Nurse',addr:'Royal Road, Rose Hill',nic:'(on file)'});
+  Object.assign(c.marriage,{date:'2015-08-20',mcNo:'512',mcYear:'2015',office:'Port Louis',district:'Port Louis',regime:'Separation of goods'});
+  c.scans={marriage:{ok:true,detail:''},nic1:{ok:true,detail:''},nic2:{ok:true,detail:''}};
+  c.history=[{who:'Lawyer',what:'Approved',when:'10 Dec 2026'}];
+  return [a,b,c];
+}
+
+/* ---------- state ---------- */
+const S={view:'list',matters:demo(),cur:null,role:'Law clerk',modal:null,notesOpen:false,notes:[],missOn:false};
+const M=()=>S.matters.find(m=>m.id===S.cur);
+
+/* ---------- derived ---------- */
+function roles(m){return m.type==='mutual'?['First Petitioner','Second Petitioner']:['Petitioner','Respondent']}
+function title(m){const s=x=>(x.name||'').split(' ').slice(-1)[0]||'…';if(!m.type)return 'New divorce petition';return m.type==='mutual'?`${s(m.p1)} & ${s(m.p2)} – Joint petition`:`${s(m.p1)} v ${s(m.p2)} – Divorce`}
+function minors(m){return m.hasChildren?m.children.map((c,i)=>({...c,i,age:age(c.dob)})).filter(c=>c.age!=null&&c.age<18):[]}
+function prayer(m){
+  const p=pron(m.p1);const L=[];
+  L.push(`GRANTING Your Petitioner a provisional decree of divorce “a vinculo matrimonii” on the ground of the Respondent’s “faute”;`);
+  for(const c of minors(m)) if(m.fault.req.custody[c.i]) L.push(`GRANTING Your Petitioner the custody of the minor child namely ${esc(c.name)} born on ${slash(c.dob)};`);
+  if(m.fault.req.maintenance) L.push(`ORDERING the Respondent to pay maintenance (pension alimentaire) for ${minors(m).length?'the minor child':'Your Petitioner'};`);
+  if(m.fault.req.access) L.push(`FIXING access and visiting rights to the minor child;`);
+  if(m.fault.req.home) L.push(`GRANTING Your Petitioner the use of the matrimonial home;`);
+  L.push(`For such other Order as the justice of the case may require.`);
+  return L;
+}
+function checklist(m){
+  const r=roles(m);const L=[{k:'marriage',n:'Marriage certificate (annexed)',req:true},{k:'nic1',n:`N.I.C. – ${r[0]}`,req:true},{k:'nic2',n:`N.I.C. – ${r[1]}`,req:m.type==='mutual'}];
+  if(m.hasChildren) m.children.forEach((c,i)=>L.push({k:'bc'+i,n:`Birth certificate – ${c.name||'child '+(i+1)}`,req:true}));
+  if(m.type==='fault'){L.push({k:'police',n:'Police reports',req:false},{k:'fpu',n:'Family Protection Unit records',req:false},{k:'medical',n:'Medical certificates',req:false});}
+  if(m.type==='mutual'){if(m.mutual.property.custom)L.push({k:'deeds',n:'Title deeds (property clause)',req:true});if(m.mutual.debts.custom)L.push({k:'loans',n:'Loan statements (debts clause)',req:true});}
+  return L;
+}
+function missing(m){
+  const out=[];const r=roles(m);const need=(v,label,step,key)=>{if(!v||(typeof v==='string'&&!v.trim()))out.push({label,step,key})};
+  if(!m.type)out.push({label:'Divorce type',step:0});
+  need(m.clientId,'Client',1,'clientId');
+  for(const [k,i] of [['p1',0],['p2',1]]){const p=m[k];need(p.name,`${r[i]} – full name`,1,k+'.name');need(p.dob,`${r[i]} – date of birth`,1,k+'.dob');need(p.addr,`${r[i]} – address`,1,k+'.addr');if(m.type==='mutual')need(p.nic,`${r[i]} – N.I.C. number`,1,k+'.nic');}
+  const g=m.marriage;need(g.date,'Date of marriage',2,'marriage.date');need(g.mcNo,'M.C. number',2,'marriage.mcNo');need(g.mcYear,'M.C. year',2,'marriage.mcYear');need(g.office,'Civil status office',2,'marriage.office');need(g.district,'District',2,'marriage.district');
+  if(m.hasChildren){if(!m.children.length)out.push({label:'Add at least one child or choose None',step:2});m.children.forEach((c,i)=>{need(c.name,`Child ${i+1} – name`,2);need(c.dob,`Child ${i+1} – date of birth`,2)});}
+  if(m.type==='rupture'){need(m.rupture.ended,'Date conjugal life ended',3,'rupture.ended');if(!m.rupture.facts.some(f=>f.trim()))out.push({label:'At least one fact paragraph',step:3});}
+  if(m.type==='fault'){if(!m.fault.incidents.some(x=>x.what.trim()))out.push({label:'At least one incident',step:3});}
+  if(m.type==='mutual'){for(const a of AGR)if(m.mutual[a[0]].custom&&!m.mutual[a[0]].text.trim())out.push({label:`Agreement ${a[1].split(' ')[0]} – custom clause text`,step:3});
+    const md=dur(g.date);if(md&&md.total<24)out.push({label:'Marriage must be longer than 24 months for mutual consent',step:2});}
+  for(const c of checklist(m))if(c.req&&!(m.scans[c.k]&&m.scans[c.k].ok))out.push({label:`Scan: ${c.n}`,step:4});
+  return out;
+}
+function stagesFor(m){
+  const s=[['Drafted & approved by lawyer'],['Signed by client'+(m.type==='mutual'?'s':'')],['Lodged at the Registry'],['Registry fixes hearing date (Order)']];
+  if(m.type!=='mutual')s.push(['Served on Respondent (Notice in Denunciation)','Who serves? (confirm with lawyer)']);
+  s.push(['Hearing in Chambers'],['Provisional decree'],['Decree made final','Reminder period to confirm with lawyer'],['Archived · copy to client']);
+  return s;
+}
+
+/* ---------- render: shell ---------- */
+function renderSide(){
+  const n=(ico,label,act,cnt)=>`<button class="nav ${act?'active':''}" data-act="${label==='Documents'||label==='Matters'?'goList':'noop'}"><span class="ico">${ico}</span>${label}${cnt?`<span class="cnt">${cnt}</span>`:''}</button>`;
+  const appr=S.matters.filter(m=>m.status==='Awaiting approval').length;
+  $('#side').innerHTML=`<div class="logo"><div class="mono">DL</div><div class="name">DOMAINE LEGAL</div><div class="sub">AVOCAT/AVOUÉ</div></div>
+  <div class="navg">Workspace</div>${n('⌂','Dashboard')}${n('✉','Inbox',0,7)}${n('▦','Calendar')}${n('☰','Tasks',0,S.role==='Lawyer'&&appr?appr:1)}
+  <div class="navg">Archive</div>${n('☺','Clients')}${n('▤','Matters',S.view!=='list'&&false)}${n('▢','Documents',true)}${n('⌫','Trash')}
+  <div class="navg">Accounting</div>${n('▁','Overview')}${n('▣','Invoices')}${n('▧','Estimates')}
+  <div class="spacer"></div>
+  <div class="user"><div class="avatar">${S.role==='Lawyer'?'LL':'CL'}</div><div><div>${S.role==='Lawyer'?'Lena Lawyer':'Chris Clerk'}</div><div class="small" style="opacity:.7">Port Louis</div></div>
+  <select class="role" data-act="role" title="Switch role to test the approval">${['Law clerk','Lawyer'].map(r=>`<option ${S.role===r?'selected':''}>${r}</option>`).join('')}</select></div>`;
+}
+function renderTop(eb,t){$('#top').innerHTML=`<span class="crumb-eb">${eb} ›</span><span class="crumb">${esc(t)}</span><span class="demo">Prototype · fictional data</span><span class="date">Monday, 14 December 2026</span>`}
+
+function render(){
+  renderSide();
+  const c=$('#content');
+  if(S.view==='list'){renderTop('Documents','Divorce petitions');c.innerHTML=viewList();}
+  else if(S.view==='new'){renderTop('Documents','New document');c.innerHTML=viewNew();}
+  else if(S.view==='approve'){const m=M();renderTop('Approval',title(m));c.innerHTML=viewApprove(m);}
+  else {const m=M();renderTop(m.step===5?'Matters':'Documents',title(m));c.innerHTML=viewFlow(m);}
+  renderLayer();renderNotes();
+}
+
+/* ---------- list ---------- */
+function statusBadge(s){return `<span class="badge ${s==='Approved'?'ok':s==='Awaiting approval'?'':s==='Sent back'?'red':'grey'}">${s}</span>`}
+function viewList(){
+  const rows=S.matters.map(m=>{const t=m.type?TYPES[m.type]:null;return `<tr data-act="open" data-id="${m.id}"><td><b>${esc(title(m))}</b><div class="small muted">${m.clientId?CLIENTS.find(c=>c.id===m.clientId).code:'No client yet'}</div></td>
+  <td>${t?`<span class="badge ${t.badge}">${t.short}${m.type==='fault'?' · restricted':''}</span>`:'—'}</td><td>${m.step===5?'Court stages':STEPS[m.step]}</td><td>${statusBadge(m.status)}</td>
+  <td style="text-align:right">${S.role==='Lawyer'&&m.status==='Awaiting approval'?`<button class="btn sm pri" data-act="review" data-id="${m.id}">Review</button>`:`<button class="btn sm">Open</button>`}</td></tr>`}).join('');
+  return `<div class="ph"><div class="l"><h1>Divorce petitions</h1><div class="sub">Prototype for testing the workflow before it moves into the app. Switch role (bottom left) to try lawyer approval.</div></div><button class="btn pri" data-act="new">New document</button></div>
+  <div class="card"><div class="ch"><div><div class="eb">Drafts & cases</div><div class="t">${S.matters.length} divorce matters</div></div></div>
+  <table class="list"><thead><tr><th>Matter</th><th>Type</th><th>Step</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function viewNew(){
+  return `<div class="ph"><div class="l"><h1>New document</h1><div class="sub">Choose what to create.</div></div><button class="btn" data-act="goList">Cancel</button></div>
+  <div class="newgrid">
+   <button class="newtile off" title="Already in the app"><span class="eyeb">In the app</span><span class="t">Create a new affidavit</span><span class="muted">Affidavit of succession – lives in the main app.</span></button>
+   <button class="newtile" data-act="startDivorce"><span class="eyeb">New</span><span class="t">Create a new divorce petition</span><span class="muted">Rupture, Fault or Mutual consent – each with its own document pack.</span></button>
+   <button class="newtile off"><span class="eyeb">Later</span><span class="t">Letter</span><span class="muted">Letters module.</span></button>
+  </div>`;
+}
+
+/* ---------- flow ---------- */
+function stepper(m){
+  return `<div class="steps">${STEPS.map((s,i)=>{const cur=i===m.step,done=i<m.step;const can=m.type&&(i<=4||m.status==='Approved');return `<div class="step ${cur?'cur':done?'done':''} ${!cur&&can?'can':''}" ${!cur&&can?`data-act="goto" data-step="${i}"`:''}><b>${done?'✓':i+1}</b>${s}</div>`}).join('')}</div>`;
+}
+function F(path,label,opts={}){
+  const m=M();const v=getP(m,path)??'';const miss=S.missOn&&opts.req&&!String(v).trim();
+  let input;
+  if(opts.select)input=`<select data-bind="${path}">${opts.ph?`<option value="">${opts.ph}</option>`:''}${opts.select.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  else if(opts.area)input=`<textarea data-bind="${path}" rows="${opts.rows||2}" placeholder="${esc(opts.ph||'')}">${esc(v)}</textarea>`;
+  else input=`<input type="${opts.type||'text'}" data-bind="${path}" value="${esc(v)}" placeholder="${esc(opts.ph||'')}" ${opts.ro?'readonly':''}>`;
+  return `<div class="f ${miss?'miss':''}"><label>${label}${opts.req?' <span class="req">*</span>':''}</label>${input}${opts.hint?`<div class="hint">${opts.hint}</div>`:''}</div>`;
+}
+function seg(path,opts,val){return `<div class="seg">${opts.map(o=>`<button class="${String(val)===String(o[0])?'on':''}" data-act="set" data-path="${path}" data-val="${esc(o[0])}">${o[1]}</button>`).join('')}</div>`}
+function typeBadge(m){if(!m.type)return'';const t=TYPES[m.type];return `<span class="badge ${t.badge}">${t.name}${m.type==='fault'?' · restricted':''}</span>`}
+function footer(m,prev,next,nextLabel){
+  return `<div class="foot">${prev!=null?`<button class="btn" data-act="goto" data-step="${prev}">Back</button>`:`<button class="btn" data-act="goList">Cancel</button>`}<div class="gap"></div><button class="btn" data-act="save">Save draft</button>${next!=null?`<button class="btn pri" data-act="goto" data-step="${next}" ${m.type?'':'disabled'}>${nextLabel||'Continue'}</button>`:''}</div>`;
+}
+function viewFlow(m){
+  const subs=['Each type has its own workflow and its own document pack. The type can’t change once the petition is drafted.','Client and both spouses. Labels follow the divorce type.','Details from the marriage certificate, then any children.',
+    m.type==='rupture'?'Rupture de la vie commune: the separation, then the facts the law clerk drafts.':m.type==='fault'?'Fault: the Respondent’s misconduct, logged incident by incident, and what the petition asks for.':'Mutual consent: both spouses agree the consequences in Annexure A.',
+    'Collect the client’s originals, then generate this type’s document pack for the lawyer to approve.','The case after filing: each stage, its date, and the reminders it puts in the shared calendar.'];
+  const sent=m.status==='Sent back'?`<div class="note red" style="margin-bottom:18px">Sent back by the lawyer: ${esc(m.note||'(no note)')}</div>`:'';
+  const restricted=m.type==='fault'?`<div class="note red" style="margin-bottom:18px">🔒 Restricted file: only the assigned lawyer, law clerk and secretary can open this matter.</div>`:'';
+  const body=[step0,step1,step2,step3,step4,step5][m.step](m);
+  return `<div class="ph"><div class="l"><div class="tr"><h1>${esc(title(m))}</h1>${typeBadge(m)}${m.status!=='Draft'?statusBadge(m.status):''}</div><div class="sub">${subs[m.step]}</div></div></div>${stepper(m)}${sent}${m.step>0?restricted:''}${body}`;
+}
+function step0(m){
+  const locked=m.status!=='Draft';
+  return `<div class="card"><div class="ch"><div><div class="eb">Step 1</div><div class="t">Which divorce is this?</div></div></div><div class="cb">
+  <div class="tiles">${Object.entries(TYPES).map(([k,t])=>`<button class="tile ${m.type===k?'on':''}" ${locked?'disabled':''} data-act="type" data-val="${k}"><span class="tt"><span class="dot"></span>${t.name}</span><span class="who">${t.who}</span><span>${t.ground}</span><span class="eyeb">Documents generated</span><ul>${t.docs.map(x=>`<li>${x}</li>`).join('')}</ul></button>`).join('')}</div>
+  <div class="note">Not listed: acceptance of the principle of breakdown (art. 238-1). Confirm with the lawyer whether the firm files it.</div></div></div>${footer(m,null,1)}`;
+}
+function step1(m){
+  const r=roles(m);const cl=CLIENTS.find(c=>c.id===m.clientId);
+  const party=(k,i,tag)=>{const p=m[k];const a=age(p.dob);return `<div class="card grow"><div class="ch"><div><div class="eb">${tag}</div><div class="t">${r[i]}</div></div></div><div class="cb">
+   <div class="row">${F(k+'.name','Full name (SURNAME in capitals)',{req:true,ph:'e.g. Jane DOE'})}${F(k+'.born','Born (maiden name)',{ph:'—'})}</div>
+   <div class="row">${F(k+'.dob','Date of birth',{req:true,type:'date',hint:a!=null?`Age on petition: ${a}`:''})}<div class="f"><label>W / H <span class="req">*</span></label>${seg(k+'.sex',[['W','W'],['H','H']],p.sex)}</div></div>
+   <div class="row">${F(k+'.occ','Occupation')}${F(k+'.nat','Nationality',{req:true})}</div>
+   ${F(k+'.addr',i===1&&m.type!=='mutual'?'Address for service (Notice in Denunciation)':'Address',{req:true})}
+   ${m.type==='mutual'?F(k+'.nic','N.I.C. number (restricted)',{req:true,ph:'Stored restricted · printed on Agreement only'}):''}
+  </div></div>`};
+  return `<div class="card"><div class="ch"><div><div class="eb">Client</div><div class="t">Who instructs the firm</div></div><button class="lk" data-act="toast" data-msg="New client form opens here (not in prototype)">+ New client</button></div><div class="cb">
+   <div class="f ${S.missOn&&!m.clientId?'miss':''}"><label>Client <span class="req">*</span></label><select data-act="client">${`<option value="">Choose a client…</option>`}${CLIENTS.map(c=>`<option value="${c.id}" ${c.id===m.clientId?'selected':''}>${c.name} · ${c.code}</option>`).join('')}</select><div class="hint">Choosing a client fills the ${r[0]} block. Client codes are internal and never printed.</div></div>
+  </div></div>
+  <div class="cols">${party('p1',0,cl?'From client record':'Typed by staff')}${party('p2',1,'Typed by staff')}</div>
+  <div class="note teal" style="margin-bottom:18px">Rupture and Fault show Petitioner / Respondent. Mutual consent shows First / Second Petitioner and asks for both N.I.C. numbers.</div>
+  ${footer(m,0,2)}`;
+}
+function step2(m){
+  const md=dur(m.marriage.date);
+  const kids=m.children.map((c,i)=>{const a=age(c.dob);return `<tr><td><input data-bind="children.${i}.name" value="${esc(c.name)}" placeholder="Full name"></td><td><input type="date" data-bind="children.${i}.dob" value="${esc(c.dob)}"></td><td>${a??'—'}</td><td>${a!=null?(a<18?'<span class="badge">Minor</span>':'<span class="badge grey">Adult</span>'):'—'}</td><td style="text-align:right"><button class="btn sm danger" data-act="delChild" data-i="${i}">Remove</button></td></tr>`}).join('');
+  return `<div class="card"><div class="ch"><div><div class="eb">From marriage certificate</div><div class="t">Marriage</div></div></div><div class="cb">
+   <div class="row">${F('marriage.date','Date of civil marriage',{req:true,type:'date',hint:md?`Married ${md.y} years ${md.m} months`:''})}${F('marriage.mcNo','M.C. number',{req:true,ph:'e.g. 123'})}${F('marriage.mcYear','Year',{req:true,ph:'e.g. 2020'})}</div>
+   <div class="row">${F('marriage.office','Civil status office',{req:true,ph:'e.g. Rose Hill'})}${F('marriage.district','District',{req:true,select:DISTRICTS,ph:'Choose…'})}</div>
+   <div class="f"><label>Matrimonial regime <span class="req">*</span></label>${seg('marriage.regime',[['Separation of goods','Separation of goods'],['Community of goods','Community of goods'],['Other','Other']],m.marriage.regime)}</div>
+  </div></div>
+  <div class="card"><div class="ch"><div><div class="eb">Children</div><div class="t">Children of the marriage</div></div></div><div class="cb">
+   <div style="display:flex;align-items:center"><b style="flex:1">Any children of the marriage?</b>${seg('hasChildren',[[false,'None'],[true,'Yes']],m.hasChildren)}</div>
+   ${m.hasChildren?`<table><thead><tr><th>Name</th><th>Date of birth</th><th>Age</th><th>Minor</th><th></th></tr></thead><tbody>${kids||`<tr><td colspan="5" class="muted">No child added yet.</td></tr>`}</tbody></table><div><button class="btn sm" data-act="addChild">+ Add child</button></div>`:''}
+  </div></div>
+  ${m.hasChildren?`<div class="note" style="margin-bottom:18px">Minor children trigger requests later: custody, maintenance and access in a Fault prayer, or the Children clause in a Mutual consent Agreement.</div>`:''}
+  ${footer(m,1,3)}`;
+}
+function step3(m){
+  if(m.type==='rupture'){const r=m.rupture;const sd=dur(r.ended);const p=pron(m.p1);
+    const autos=[`Your Petitioner and the Respondent are Mauritian citizens and are both domiciled in Mauritius.`,marriagePara(m),childrenPara(m)];
+    return `<div class="cols"><div class="card" style="width:380px;flex:none"><div class="ch"><div><div class="eb">Separation</div><div class="t">When conjugal life ended</div></div></div><div class="cb">
+     ${F('rupture.cohab','Lived together before marriage (from)',{ph:'e.g. 2019'})}
+     ${F('rupture.ended','Date conjugal life ended',{req:true,type:'date'})}
+     <div class="stat"><div class="eyeb" style="color:var(--teal)">Separated for</div><div class="v">${sd?`${sd.y} years ${sd.m} months`:'—'}</div><div class="small">${sd?(sd.total>=36?'Shown for the lawyer: 3 years or more separated in fact.':'Shown for the lawyer: less than 3 years separated in fact (art. 235 refers to 3 years).'):'Enter the date to see the time apart.'}</div></div>
+     <div class="f"><label>Reconciliation attempted</label>${seg('rupture.recon',[['No','No'],['Yes','Yes']],r.recon)}</div>
+    </div></div>
+    <div class="card grow"><div class="ch"><div><div class="eb">Law clerk drafts</div><div class="t">Facts – numbered paragraphs</div></div><button class="lk" data-act="toast" data-msg="Standard closing paragraphs are added automatically to the petition">Standard closing is automatic</button></div><div class="cb">
+     ${autos.map((a,i)=>`<div class="para"><div class="n">${i+1}.</div><div class="auto">${a} <span class="badge grey">auto</span></div></div>`).join('')}
+     ${r.facts.map((f,i)=>`<div class="para"><div class="n">${i+4}.</div><textarea data-bind="rupture.facts.${i}" rows="2" placeholder="Write the next fact…">${esc(f)}</textarea><button class="x" data-act="delFact" data-i="${i}" title="Remove">×</button></div>`).join('')}
+     <div><button class="btn sm" data-act="addFact">+ Add paragraph</button></div>
+     <div class="note teal"><div class="eyeb" style="color:var(--teal)">Closing and prayer – fixed text</div>… since ${r.ended?niceDate(r.ended):'[date]'} the parties have ceased conjugal life … prays that Your Lordship may be pleased to grant ${p.obj} a Provisional decree of divorce on the ground of ‘Rupture de la Vie Commune’.</div>
+    </div></div></div>${footer(m,2,4,'Continue to documents')}`;}
+  if(m.type==='fault'){const ms=minors(m);const L=prayer(m);const lt=i=>String.fromCharCode(65+i);
+    const inc=m.fault.incidents.map((x,i)=>`<tr><td><input data-bind="fault.incidents.${i}.date" value="${esc(x.date)}" placeholder="e.g. June 2023"></td><td><textarea class="what" data-bind="fault.incidents.${i}.what" rows="2" placeholder="What happened…">${esc(x.what)}</textarea></td><td><select data-bind="fault.incidents.${i}.cat">${['Violence','Verbal abuse','Financial','Isolation from family','Other'].map(o=>`<option ${o===x.cat?'selected':''}>${o}</option>`).join('')}</select></td><td><input data-bind="fault.incidents.${i}.ev" value="${esc(x.ev)}" placeholder="Police / FPU ref."></td><td><button class="x btn sm" data-act="delInc" data-i="${i}">×</button></td></tr>`).join('');
+    let n=0;const chk=(on,label,path,disabled)=>{const letter=on?lt(n++):'';return `<label class="chk"><input type="checkbox" ${on?'checked':''} ${disabled?'disabled':''} ${path?`data-check="${path}"`:''}><span>${label}</span><span class="let">${letter}</span></label>`};
+    const rows=[chk(true,'Provisional decree “a vinculo matrimonii”',null,true)];
+    ms.forEach(c=>rows.push(chk(!!m.fault.req.custody[c.i],`Custody of ${esc(c.name||'child')} (minor)`,'fault.req.custody.'+c.i)));
+    rows.push(chk(m.fault.req.maintenance,'Maintenance (pension alimentaire)','fault.req.maintenance'),chk(m.fault.req.access,'Access / visiting rights','fault.req.access'),chk(m.fault.req.home,'Use of matrimonial home','fault.req.home'),chk(true,'Such other Order as the case may require',null,true));
+    return `<div><div class="card"><div class="ch"><div><div class="eb">Incidents</div><div class="t">Incident log</div></div><button class="lk" data-act="addInc">+ Add incident</button></div><div class="cb">
+     <table class="inc"><colgroup><col style="width:175px"><col><col style="width:160px"><col style="width:190px"><col style="width:44px"></colgroup><thead><tr><th>Date</th><th>What happened</th><th>Category</th><th>Evidence</th><th></th></tr></thead><tbody>${inc}</tbody></table>
+     <div class="small muted">Each incident becomes a numbered paragraph (“In or about [date], [what happened].”). The closing paragraphs on “injures graves” and “faute” are added automatically.</div></div></div>
+     <div class="card"><div class="ch"><div><div class="eb">Prayer</div><div class="t">Requests to the court</div></div></div><div class="cb" style="max-width:640px">${rows.join('')}
+     <div class="small muted">Letters are assigned in order, so none are skipped.${ms.length?'':' Custody appears here when a minor child is entered.'}</div></div></div></div>${footer(m,2,4,'Continue to documents')}`;}
+  // mutual
+  const md=dur(m.marriage.date);
+  return `<div class="row" style="margin-bottom:24px">${['p1','p2'].map((k,i)=>`<div class="card" style="margin:0"><div class="cb" style="flex-direction:row;align-items:center;padding:12px 16px"><span class="eyeb">${roles(m)[i]}</span><b>${esc(m[k].name||'—')}${m[k].born?` (born ${esc(m[k].born)})`:''}</b><span style="flex:1"></span><span class="badge grey">${m[k].nic?'N.I.C. on file · restricted':'N.I.C. missing'}</span></div></div>`).join('')}</div>
+  <div class="card"><div class="ch"><div><div class="eb">Annexure A · art. 238-3</div><div class="t">Agreement on the consequences</div></div></div><div class="cb" style="gap:0">
+   ${AGR.map(([k,l,std,stdText])=>{const s=m.mutual[k];return `<div class="sec"><div class="hd"><b>${l}</b>${seg('mutual.'+k+'.custom',[[false,std],[true,'Custom']],s.custom)}</div>${s.custom?`<div class="f">${F('mutual.'+k+'.text','Custom clause',{area:true,rows:2,ph:k==='children'?'Custody, residence, access schedule, maintenance (Rs per month)…':k==='alimony'?'Amount (Rs), frequency, duration…':'Write the clause…'})}</div>`:`<div class="small muted">${stdText}</div>`}</div>`}).join('')}
+  </div></div>
+  <div class="row" style="margin-bottom:24px"><div class="note teal"><div class="eyeb" style="color:var(--teal)">Joint declaration</div>Both petitioners sign that paragraphs 1–6 are true. Signature blocks come from the party fields.</div>
+  <div class="note"><div class="eyeb">Made at Port Louis, in 3 originals</div>${md?(md.total>=24?`Marriage longer than 24 months ✓ (${md.y} y ${md.m} m)`:`<b style="color:var(--danger)">Marriage is ${md.total} months – mutual consent needs more than 24.</b>`):'Enter the marriage date to check the 24-month rule.'}</div></div>
+  ${footer(m,2,4,'Continue to documents')}`;
+}
+function step4(m){
+  const miss=missing(m);const cl=checklist(m);const isLawyer=S.role==='Lawyer';
+  const ck=cl.map(c=>{const s=m.scans[c.k]||{};return `<div class="ck ${!s.ok&&c.req?'miss':''}"><div class="thumb">${s.ok?'scan':'—'}</div><div class="mid"><b>${esc(c.n)}${c.req?'':' <span class="muted small">(if any)</span>'}</b><input data-bind="scans.${c.k}.detail" value="${esc(s.detail||'')}" placeholder="Type the details next to the scan…"></div>${s.ok?`<span class="badge ok">Scanned ✓</span><button class="btn sm danger" data-act="unscan" data-k="${c.k}">Delete</button>`:`<button class="btn sm" data-act="scan" data-k="${c.k}">Upload scan</button>`}</div>`}).join('');
+  const docs=docList(m).map((x,i)=>`<div class="docrow"><div class="ficon"></div><div class="nm"><div>${x.n}</div><div>${x.s}</div></div><button class="btn sm" data-act="preview" data-tab="${i}">Preview</button></div>`).join('');
+  const st=m.status;
+  const approval= st==='Draft'||st==='Sent back'?`<div class="small">Same one-page approval as the affidavit: the lawyer approves or sends back with a note.</div><div style="display:flex;gap:8px"><button class="btn sm" data-act="preview" data-tab="0">Preview PDF</button><button class="btn sm pri" data-act="submit" ${miss.length?'disabled':''}>Send for approval</button></div>${miss.length?`<div class="small" style="color:var(--danger)">${miss.length} item${miss.length>1?'s':''} missing before it can be sent.</div>`:''}`
+   : st==='Awaiting approval'?`<div class="small">Waiting for the lawyer. ${isLawyer?'':'Switch role to Lawyer (bottom left) to test approval.'}</div>${isLawyer?`<button class="btn sm pri" data-act="review" data-id="${m.id}">Review & approve</button>`:''}`
+   : `<div class="small">Approved by the lawyer. The pack is final and filed in Documents.</div><button class="btn sm pri" data-act="goto" data-step="5">Go to court stages</button>`;
+  return `<div class="cols"><div class="card grow"><div class="ch"><div><div class="eb">Checklist</div><div class="t">Client checklist & scans</div></div></div><div class="cb">
+   <div style="display:flex;gap:8px"><button class="btn sm pri" data-act="printList">Print checklist</button><button class="btn sm" data-act="toast" data-msg="Checklist sent by WhatsApp (prototype)">WhatsApp</button><button class="btn sm" data-act="toast" data-msg="Checklist emailed (prototype)">Email</button><button class="btn sm" data-act="toast" data-msg="Checklist sent by text message (prototype)">Message</button></div>
+   ${ck}<div class="small muted">Staff type the details right next to each scan. ‘Upload scan’ simulates a scan in this prototype.</div></div></div>
+   <div style="width:400px;flex:none"><div class="card"><div class="ch"><div><div class="eb">${TYPES[m.type].short} template</div><div class="t">Document pack</div></div></div>${docs}
+    <div class="cb" style="background:var(--tealSoft)"><div class="eyeb" style="color:var(--teal)">Lawyer approval</div>${approval}</div></div>
+    ${miss.length?`<div class="card"><div class="ch"><div><div class="eb">Before sending</div><div class="t">Missing (${miss.length})</div></div><button class="lk" data-act="showMiss">${S.missOn?'Highlighted':'Highlight fields'}</button></div><div class="cb" style="gap:6px">${miss.map(x=>`<button class="btn sm" style="text-align:left" data-act="goto" data-step="${x.step}">${esc(x.label)} → ${STEPS[x.step]}</button>`).join('')}</div></div>`:''}
+    ${m.history.length?`<div class="card"><div class="ch"><div><div class="eb">History</div><div class="t">Activity</div></div></div><div class="cb" style="gap:6px">${m.history.map(h=>`<div class="small"><b>${h.who}</b> · ${esc(h.what)} <span class="muted">· ${h.when}</span></div>`).join('')}</div></div>`:''}
+   </div></div>${footer(m,3,m.status==='Approved'?5:null,'Continue to court stages')}`;
+}
+function step5(m){
+  const st=stagesFor(m);const hearingIdx=st.findIndex(s=>s[0]==='Hearing in Chambers');
+  const rows=st.map((s,i)=>{const state=i<m.stage?'done':i===m.stage?'cur':'next';let sub=s[1]||'';
+    if(i===3)sub=m.hearing?`Hearing ${niceDate(m.hearing)}, 09:30`:'Enter the date the Registry fixes';
+    if(i===hearingIdx)sub=m.hearing?niceDate(m.hearing):'—';
+    let act='';if(state==='cur'){act=i===3&&!m.hearing?`<input type="date" data-bind="hearing" value="" style="border:1px solid var(--line);border-radius:3px;padding:5px 8px">`:`<button class="btn sm pri" data-act="stageDone">Mark done</button>`}
+    else if(state==='done')act=`<span class="badge ok">Done</span>`;
+    return `<div class="stage ${state}"><div class="sdot"></div><div class="txt"><div>${s[0]}</div><div>${sub}</div></div>${act}</div>`}).join('');
+  const ag=[];if(m.hearing){const h=d(m.hearing);const rem=new Date(h);rem.setDate(rem.getDate()-7);
+    ag.push(`<div class="agenda"><div class="d"><b>${niceDate(m.hearing)}</b>09:30</div><div style="flex:1"><div><span class="kd" style="background:var(--hearing)"></span>Hearing in Chambers</div><div class="small muted">Hearing · ${esc(title(m))}</div></div><div class="small muted" style="text-align:right">Family Division<br>${STAFF.counsel}</div></div>`);
+    if(m.type!=='mutual')ag.push(`<div class="agenda"><div class="d"><b>${rem.getDate()} ${MONTHS[rem.getMonth()]} ${rem.getFullYear()}</b>All day</div><div style="flex:1"><div><span class="kd" style="background:var(--deadline)"></span>Confirm service on Respondent</div><div class="small muted">Deadline · 7 days before hearing</div></div></div>`);}
+  return `<div class="cols"><div class="card grow"><div class="ch"><div><div class="eb">Case stages</div><div class="t">${m.stage>=st.length?'Case closed and archived':'Now: '+st[Math.min(m.stage,st.length-1)][0]}</div></div></div><div class="cb" style="gap:0">${rows}</div></div>
+   <div style="width:400px;flex:none"><div class="card"><div class="ch"><div><div class="eb">Calendar</div><div class="t">Hearings & reminders</div></div><span class="lk">Shared calendar</span></div>${ag.join('')||'<div class="empty small">Reminders appear when the Registry fixes the hearing date.</div>'}</div>
+   <div class="card"><div class="ch"><div><div class="eb">This type</div><div class="t">What changes</div></div></div><div class="cb small">${m.type==='mutual'?'Mutual consent: no Respondent, so no service step. The hearing approves the Agreement.':'Rupture and Fault: every stage, including service on the Respondent.'}<div class="muted">If a Respondent contests: extra hearings would be added here (to confirm with the lawyer).</div></div></div></div></div>
+   <div class="foot"><button class="btn" data-act="goto" data-step="4">Back to documents</button><div class="gap"></div><button class="btn" data-act="goList">Back to all matters</button></div>`;
+}
+function viewApprove(m){
+  return `<div class="ph"><div class="l"><div class="tr"><h1>${esc(title(m))}</h1>${typeBadge(m)}${statusBadge(m.status)}</div><div class="sub">One page for the lawyer: read the pack, then approve or send back with a note.</div></div></div>
+  <div class="cols"><div class="card grow"><div class="ch"><div><div class="eb">Document pack</div><div class="t">${TYPES[m.type].short} – ${docList(m).length} documents</div></div></div>${docList(m).map((x,i)=>`<div class="docrow"><div class="ficon"></div><div class="nm"><div>${x.n}</div><div>${x.s}</div></div><button class="btn sm" data-act="preview" data-tab="${i}">Read</button></div>`).join('')}</div>
+  <div class="card" style="width:380px;flex:none"><div class="ch"><div><div class="eb">Decision</div><div class="t">Approve or send back</div></div></div><div class="cb">
+   <div class="f"><label>Note to the law clerk (for Send back)</label><textarea id="apNote" rows="4" placeholder="What needs changing…"></textarea></div>
+   <div style="display:flex;gap:8px"><button class="btn pri" data-act="approve">Approve</button><button class="btn" data-act="sendBack">Send back</button></div>
+   <div class="small muted">Approving locks the pack and moves the matter to court stages.</div></div></div></div>
+  <div class="foot"><button class="btn" data-act="goList">Back to all matters</button></div>`;
+}
+
+/* ---------- document generation ---------- */
+function docList(m){
+  const ready=missing(m).filter(x=>x.step<4).length===0;const s=ready?(m.status==='Approved'?'Final':'Draft ready'):'Fields missing';
+  if(m.type==='mutual')return [{n:'Petition + joint declaration',s},{n:'Agreement (Annexure A)',s},{n:'List of Witnesses',s:'Ready'},{n:'Order',s:'Registry fills the hearing date'}];
+  return [{n:m.type==='fault'?'Petition (lettered prayer)':'Petition',s},{n:'List of Witnesses',s:'Ready'},{n:'Order',s:'Registry fills the hearing date'},{n:'Notice in Denunciation',s:'Served on the Respondent'}];
+}
+function partyBlock(m,k,i){const p=m[k];const a=age(p.dob);const r=roles(m)[i];
+  return `<div class="party">${i&&m.type!=='mutual'?'':''}${blank(p.name,'[NAME]')}${p.born?` (born ${esc(p.born)})`:''}, ${a!=null?a:'__'} years old${p.occ?`, ${esc(p.occ)}`:''}, residing at ${blank(p.addr,'[address]')}.${m.type==='mutual'?` “hereinafter referred to as the ${i?'Second':'First'} Petitioner”.`:''}</div><div class="r">(${p.sex})</div><div class="r b">${r.toUpperCase()}</div>`}
+function heading(m,family=true){return `<div class="c b">IN THE SUPREME COURT OF MAURITIUS</div>${family?'<div class="c b">(Family Division)</div>':''}<div class="gap"></div><div>In the matter of:-</div>${partyBlock(m,'p1',0)}<div class="c">${m.type==='mutual'?'AND':'v.s'}</div>${partyBlock(m,'p2',1)}<div class="gap"></div>`}
+function monthYear(){return `${MONTHS[TODAY.getMonth()]} ${TODAY.getFullYear()}`}
+function marriagePara(m){const g=m.marriage;return `Your Petitioner contracted civil marriage with the Respondent on the ${g.date?longDate(g.date):'____'} (M.C. No. ${blank(g.mcNo,'___')} of ${blank(g.mcYear,'____')}) before the Civil Status Officer of ${blank(g.office,'________')}, in the district of ${blank(g.district,'________')}, under the legal system of ${esc((g.regime||'').toLowerCase())}.`}
+function childrenPara(m){if(!m.hasChildren||!m.children.length)return 'No child was born from the said marriage.';const l=m.children.map(c=>`${esc(c.name||'[name]')}, born on ${slash(c.dob)}`).join('; ');return m.children.length===1?`One child was born from the said marriage, namely ${l}.`:`${m.children.length} children were born from the said marriage, namely ${l}.`}
+function sign(m,plural){return `<div class="gap"></div><div>Under all legal reservations.</div><div>Dated at Port-Louis, this <span class="blank">____</span> day of ${monthYear()}.</div><div class="gap"></div><div class="gap"></div><div>${esc(m.attorney)}</div><div>OF ASTOR COURT, GEORGES GUIBERT STREET, PORT-LOUIS.</div><div class="b">PETITIONER${plural?'S':''}’ ATTORNEY</div>`.replace('PETITIONER’ ATTORNEY',"PETITIONER'S ATTORNEY")}
+function docPetition(m){
+  const p1=m.p1,p=pron(p1);let paras=[];let prayerHtml='';
+  if(m.type==='mutual'){
+    paras=[`Your Petitioners are Mauritian citizens and are both domiciled in Mauritius.`,`Your Petitioners contracted civil marriage on the ${longDate(m.marriage.date)} (M.C. No. ${blank(m.marriage.mcNo,'___')} of ${blank(m.marriage.mcYear,'____')}) before the Civil Status Officer of ${blank(m.marriage.office)}, in the district of ${blank(m.marriage.district)}, under the legal system of ${esc(m.marriage.regime.toLowerCase())}.`,childrenPara(m),
+    `Your Petitioners agree and accept that their marriage has irretrievably broken down and that reconciliation is no longer possible and hereby petition for a provisional decree of divorce.`,
+    `Your Petitioners further aver that, as a consequence of the breakdown of their marriage, they have mutually agreed upon the terms and conditions governing the consequences of their contemplated divorce, as per the agreement annexed to the petition and marked “Annexure A”, subject to the approval of this Honourable Court.`,
+    `Your Petitioners therefore humbly pray from this Honourable Court for a provisional decree of divorce by mutual consent and for the homologation of the annexed agreement governing the consequences of the divorce between themselves, and/or for its homologation on such other terms and conditions as the Court may deem fit and proper in the circumstances.`];
+    return `${heading(m)}<div class="c b u">PETITION</div><div class="gap"></div><div>To/ His Lordship<br>The Honourable Judge sitting at Chambers.</div><div class="gap"></div>
+    <div>The Humble Petition of the First Petitioner ${blank(p1.name)} and of the Second Petitioner ${blank(m.p2.name)}, abovenamed, “hereinafter referred to as the Petitioners”, electing their legal domicile in the office of the undersigned Attorney-at-Law, situate at Astor Court, Georges Guibert Street, Port-Louis.</div>
+    <div class="gap"></div><div class="b">RESPECTFULLY SHEWETH THAT:-</div><ol>${paras.map(x=>`<li>${x}</li>`).join('')}</ol><div>And as in duty bound, Your Petitioners will ever pray.</div>${sign(m,true)}
+    <div class="gap"></div><div>We, (1) ${blank(p1.name)}${p1.born?` (born ${esc(p1.born)})`:''} and (2) ${blank(m.p2.name)}${m.p2.born?` (born ${esc(m.p2.born)})`:''}, the Petitioners abovenamed, do hereby declare that whatever is stated above in paragraphs 1 to ${paras.length} is true and correct to the best of our knowledge, belief and information, and we have verified and signed our names.</div>
+    <div class="gap"></div><div style="display:flex;justify-content:space-between;margin-top:30px"><div>${esc(p1.name)}${p1.born?`<br>(born ${esc(p1.born)})`:''}<br><b>FIRST PETITIONER</b></div><div style="text-align:right">${esc(m.p2.name)}${m.p2.born?`<br>(born ${esc(m.p2.born)})`:''}<br><b>SECOND PETITIONER</b></div></div>`;
+  }
+  const base=[`Your Petitioner and the Respondent are Mauritian citizens and are both domiciled in Mauritius.`,`Your Petitioner contracted civil marriage with the Respondent on the ${longDate(m.marriage.date)} (M.C. No. ${blank(m.marriage.mcNo,'___')} of ${blank(m.marriage.mcYear,'____')}) before the Civil Status Officer of ${blank(m.marriage.office)}, in the district of ${blank(m.marriage.district)}, under the legal system of ${esc(m.marriage.regime.toLowerCase())}.`,childrenPara(m)];
+  if(m.type==='rupture'){const r=m.rupture;
+    paras=[...base,...r.facts.filter(f=>f.trim()).map(esc),`Your Petitioner avers that since ${r.ended?niceDate(r.ended):'<span class="blank">[date]</span>'} the parties have ceased conjugal life as husband and wife and have been living separately since then.`,`Your Petitioner avers that in those circumstances there is no hope of any reconciliation between the parties.`,`Your Petitioner further avers that the marriage has irretrievably broken down and that conjugal life with the Respondent is no longer possible.`];
+    prayerHtml=`<div>In these circumstances, Your Petitioner prays that Your Lordship may be pleased to grant ${p.obj} a provisional decree of divorce on the ground of ‘Rupture de la Vie Commune’.</div>`;
+  } else {
+    paras=[...base,...m.fault.incidents.filter(x=>x.what.trim()).map(x=>`Your Petitioner avers that in or about ${esc(x.date||'[date]')}, ${esc(x.what)}${/[.!]$/.test(x.what.trim())?'':'.'}`),`Your Petitioner avers that the acts and doings of the Respondent towards ${p.obj} amount to “injures graves” and that, in the absence of a “communauté de vie” between the parties and because of the Respondent’s conduct, which amounts to “faute”, the marriage has irretrievably broken down.`,`Your Petitioner avers that conjugal life is no longer possible with the Respondent.`];
+    prayerHtml=`<div>In these circumstances, Your Petitioner humbly prays from this Honourable Court for an Order:</div><div style="padding-left:24px">${prayer(m).map((l,i)=>`<div style="margin:6px 0">${String.fromCharCode(65+i)}. ${l}</div>`).join('')}</div>`;
+  }
+  return `${heading(m)}<div class="c b u">PETITION</div><div class="gap"></div><div>To/ The Honourable Judge sitting at Chambers.</div><div class="gap"></div>
+  <div>The Humble Petition of ${blank(p1.name)}${p1.born?` (born ${esc(p1.born)})`:''}, “hereinafter referred to as the Petitioner”, the ${p.spouse} of ${blank(m.p2.name)}, “hereinafter referred to as the Respondent”, electing ${p.pos} legal domicile in the office of the undersigned Attorney at Law, situate at Astor Court, Georges Guibert Street, Port-Louis.</div>
+  <div class="gap"></div><div class="b">RESPECTFULLY SHEWETH THAT:-</div><ol>${paras.map(x=>`<li>${x}</li>`).join('')}</ol>${prayerHtml}<div class="gap"></div><div>And as in duty bound Your Petitioner will ever pray.</div>${sign(m)}<div class="gap"></div><div class="gap"></div><div class="b">PETITIONER</div>`;
+}
+function docAgreement(m){const sec=(k,i)=>{const a=AGR[i];const s=m.mutual[k];return `<div class="b" style="margin-top:12px">${a[1]}</div><div>${s.custom?esc(s.text)||'<span class="blank">[custom clause]</span>':a[3]}</div>`};
+  return `<div class="c b">IN THE SUPREME COURT OF MAURITIUS</div><div class="c b">(Family Division)</div><div class="c">(Agreement under Article 238-3 of the Code Civil Mauricien)</div><div class="gap"></div><div class="c b u">AGREEMENT – ANNEXURE A</div><div class="gap"></div><div>BETWEEN:-</div>${partyBlock(m,'p1',0)}<div class="c">AND</div>${partyBlock(m,'p2',1)}<div class="gap"></div><div>– altogether referred to as “the Parties”.</div><div class="gap"></div>
+  <div>The Parties abovenamed, having voluntarily agreed to petition for divorce by mutual consent, have mutually agreed, stipulated and covenanted between them with respect to the consequences of their divorce, as follows:-</div>
+  ${AGR.map((a,i)=>sec(a[0],i)).join('')}<div class="gap"></div><div>Made in good faith and in three originals at Port Louis, Mauritius, this <span class="blank">____</span> day of ${monthYear()}.</div>
+  <div style="display:flex;justify-content:space-between;margin-top:36px"><div>${esc(m.p1.name)}${m.p1.born?`<br>(born ${esc(m.p1.born)})`:''}<br>Holder of N.I.C. No. ${m.p1.nic?'<i>[restricted]</i>':'<span class="blank">[N.I.C.]</span>'}</div><div style="text-align:right">${esc(m.p2.name)}${m.p2.born?`<br>(born ${esc(m.p2.born)})`:''}<br>Holder of N.I.C. No. ${m.p2.nic?'<i>[restricted]</i>':'<span class="blank">[N.I.C.]</span>'}</div></div>`}
+function docWitnesses(m){const mu=m.type==='mutual';const p=pron(m.p1);return `${heading(m,false)}<div class="c b u">LIST OF WITNESSES</div><div class="gap"></div><div>The following is a list of witnesses whom the ${mu?'Petitioners intend':'Petitioner intends'} calling at the hearing of the above matter in order to prove the facts, matters and things averred in ${mu?'their joint':p.pos} divorce petition, viz:-</div><ul><li>${mu?'The Petitioners themselves':`The Petitioner ${p.obj==='her'?'herself':'himself'}`}</li></ul>${sign(m,mu)}`}
+function docOrder(m){const mu=m.type==='mutual';return `${heading(m,false)}<div class="c b u">O R D E R</div><div class="gap"></div><div>On the <span class="blank">____</span> day of <span class="blank">________</span> ${TODAY.getFullYear()}, a petition was lodged by ${esc(m.attorney)} to which was annexed:-</div><div style="padding-left:24px">(a) a copy of the Marriage Certificate<br>(b) a List of Witnesses${mu?'<br>(c) the Agreement (Annexure A)':''}</div><div class="gap"></div><div>I fix the <span class="blank">____</span> day of <span class="blank">________</span> at 9.30 a.m. as the day on which the Petition shall be presented to the Judge in Chambers.</div><div class="gap"></div><div class="b">REGISTRY</div><div>This <span class="blank">____</span> day of <span class="blank">________</span></div><div class="gap"></div><div>${mu?"PETITIONERS'":"PETITIONER'S"} COUNSEL:- ${esc(m.counsel)}</div>`}
+function docNotice(m){return `${heading(m,false)}<div class="c b u">NOTICE IN DENUNCIATION</div><div class="gap"></div><div>TAKE NOTICE, you the hereundernamed Respondent, in order that you may not plead or pretend ignorance of same, that herewith are served upon you true and certified copies of the following documents, viz:-</div><div style="padding-left:24px">(a) Divorce Petition dated <span class="blank">____</span><br>(b) Petitioner’s List of Witnesses dated <span class="blank">____</span><br>(c) An Order from the Registrar of the Supreme Court dated <span class="blank">____</span></div><div class="gap"></div><div>TAKE FURTHER NOTICE that the Petition will be presented before the Honourable Judge sitting at Chambers on the ${m.hearing?longDate(m.hearing):'<span class="blank">____</span>'} at 9.30 a.m., and that you must be present personally or be legally represented.</div><div class="gap"></div><div>WARNING YOU that the Petitioner will proceed with the case whether you be present or not in Court.</div>${sign(m)}<div class="gap"></div><div>TO/ ${esc(m.p2.name)}, ${esc(m.p2.addr)}</div>`}
+function docs(m){return m.type==='mutual'?[['Petition + declaration',docPetition],['Agreement (Annexure A)',docAgreement],['List of Witnesses',docWitnesses],['Order',docOrder]]:[['Petition',docPetition],['List of Witnesses',docWitnesses],['Order',docOrder],['Notice in Denunciation',docNotice]]}
+
+/* ---------- layer: modal / toast ---------- */
+function renderLayer(){
+  const L=$('#layer');if(!S.modal){L.innerHTML='';return}
+  if(S.modal.kind==='preview'){const m=M();const D=docs(m);const t=S.modal.tab;
+    L.innerHTML=`<div class="scrim" data-act="closeModal"><div class="modal" data-stop><div class="mh"><span class="t">${esc(title(m))} – preview</span><span class="small muted">Yellow = still blank</span><button class="btn sm" data-act="printDoc">Print</button><button class="btn sm pri" data-act="closeModal">Close</button></div>
+    <div class="tabs">${D.map((x,i)=>`<button class="${i===t?'on':''}" data-act="tab" data-tab="${i}">${x[0]}</button>`).join('')}</div><div style="background:var(--paper);padding:1px 0;max-height:70vh;overflow:auto"><div class="sheet" id="sheet">${D[t][1](m)}</div></div></div></div>`;}
+  if(S.modal.kind==='checklist'){const m=M();L.innerHTML=`<div class="scrim" data-act="closeModal"><div class="modal" data-stop><div class="mh"><span class="t">Checklist for the client</span><button class="btn sm" data-act="printDoc">Print</button><button class="btn sm pri" data-act="closeModal">Close</button></div><div style="background:var(--paper);padding:1px 0"><div class="sheet" id="sheet"><div class="c b">DOMAINE LEGAL</div><div class="c">Astor Court, Georges Guibert Street, Port-Louis</div><div class="gap"></div><div class="b">Divorce – documents to bring</div><div>For: ${esc(m.p1.name||'[client]')}</div><ul>${checklist(m).map(c=>`<li>☐ ${esc(c.n)} – original${c.req?'':' (if any)'}</li>`).join('')}</ul><div>Please bring the originals; we will scan and return them.</div></div></div></div></div>`;}
+}
+let toastT;function toast(msg){clearTimeout(toastT);let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=msg;toastT=setTimeout(()=>t.remove(),2200)}
+function printSheet(){const w=window.open('','_blank');if(!w){toast('Pop-up blocked – allow pop-ups to print');return}w.document.write(`<html><head><title>Print</title><style>body{font-family:'Times New Roman',serif;font-size:14.5px;line-height:1.55;margin:40px 60px}.c{text-align:center}.r{text-align:right}.b{font-weight:bold}.u{text-decoration:underline}.gap{height:14px}.blank{background:#FFF3C4}</style></head><body>${$('#sheet').innerHTML}</body></html>`);w.document.close();w.focus();w.print()}
+
+/* ---------- notes ---------- */
+function renderNotes(){
+  const P=$('#notesPanel');if(!S.notesOpen){P.innerHTML='';return}
+  const where=S.view==='flow'?`${title(M())} · ${STEPS[M().step]}`:S.view;
+  P.innerHTML=`<div class="notes"><div class="nh"><b>Test notes</b><button class="btn sm" data-act="copyNotes">Copy all</button></div><div class="nb">${S.notes.map(n=>`<div class="item"><i>${esc(n.where)}</i>${esc(n.text)}</div>`).join('')||'<div class="small muted">Write what feels wrong or missing as you click through. Notes stay until you reload.</div>'}
+  <textarea id="noteText" placeholder="Note on: ${esc(where)}"></textarea><button class="btn sm pri" data-act="addNote">Add note</button></div></div>`;
+}
+
+/* ---------- events ---------- */
+function touched(path){const m=M();if(!m||path==='hearing')return;if(m.status==='Approved'||m.status==='Awaiting approval'){m.status='Draft';m.history.unshift({who:'Law clerk',what:'Edited after '+(m.history[0]&&m.history[0].what==='Approved'?'approval':'sending')+' – needs approval again',when:'14 Dec 2026'});toast('Edited – this pack needs the lawyer’s approval again');}}
+function go(step){const m=M();if(!m.type&&step>0)return;m.step=step;S.view='flow';render();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-stop]')&&!e.target.closest('[data-act]'))return;
+  const el=e.target.closest('[data-act]');if(!el)return;
+  if(el.dataset.act==='closeModal'&&el.classList.contains('scrim')&&e.target!==el)return;
+  const a=el.dataset.act,m=S.cur?M():null;
+  switch(a){
+    case 'noop':toast('Not part of this prototype');break;
+    case 'goList':S.view='list';S.cur=null;S.missOn=false;render();break;
+    case 'new':S.view='new';render();break;
+    case 'startDivorce':{const n=newMatter();S.matters.unshift(n);S.cur=n.id;S.view='flow';render();break}
+    case 'open':{const id=el.dataset.id;const mm=S.matters.find(x=>x.id===id);if(mm.type==='fault'&&S.role!=='Lawyer'&&false){}S.cur=id;S.view='flow';render();break}
+    case 'review':e.stopPropagation();S.cur=el.dataset.id;S.view='approve';render();break;
+    case 'type':if(m.status!=='Draft')return;m.type=el.dataset.val;render();break;
+    case 'goto':go(+el.dataset.step);break;
+    case 'set':{touched(el.dataset.path);let v=el.dataset.val;if(v==='true')v=true;else if(v==='false')v=false;setP(m,el.dataset.path,v);if(el.dataset.path==='hasChildren'&&v&&!m.children.length)m.children.push({name:'',dob:''});render();break}
+    case 'save':toast('Draft saved · '+title(m));break;
+    case 'toast':toast(el.dataset.msg);break;
+    case 'addChild':touched();m.children.push({name:'',dob:''});render();break;
+    case 'delChild':touched();m.children.splice(+el.dataset.i,1);delete m.scans['bc'+el.dataset.i];render();break;
+    case 'addFact':{touched();m.rupture.facts.push('');render();const t=[...document.querySelectorAll('.para textarea')].pop();t&&t.focus();break}
+    case 'delFact':touched();m.rupture.facts.splice(+el.dataset.i,1);if(!m.rupture.facts.length)m.rupture.facts.push('');render();break;
+    case 'addInc':{touched();m.fault.incidents.push({date:'',what:'',cat:'Violence',ev:''});render();const t=[...document.querySelectorAll('table.inc input')].slice(-2)[0];t&&t.focus();break}
+    case 'delInc':touched();m.fault.incidents.splice(+el.dataset.i,1);if(!m.fault.incidents.length)m.fault.incidents.push({date:'',what:'',cat:'Violence',ev:''});render();break;
+    case 'scan':touched();m.scans[el.dataset.k]={...(m.scans[el.dataset.k]||{}),ok:true};render();break;
+    case 'unscan':touched();m.scans[el.dataset.k].ok=false;render();break;
+    case 'showMiss':S.missOn=true;toast('Missing fields are highlighted in each step');render();break;
+    case 'preview':S.modal={kind:'preview',tab:+el.dataset.tab};renderLayer();break;
+    case 'tab':S.modal.tab=+el.dataset.tab;renderLayer();break;
+    case 'printList':S.modal={kind:'checklist'};renderLayer();break;
+    case 'printDoc':printSheet();break;
+    case 'closeModal':S.modal=null;renderLayer();break;
+    case 'submit':m.status='Awaiting approval';m.history.unshift({who:'Law clerk',what:'Sent for approval',when:'14 Dec 2026'});toast('Sent to the lawyer for approval');render();break;
+    case 'approve':m.status='Approved';m.note='';m.history.unshift({who:'Lawyer',what:'Approved',when:'14 Dec 2026'});m.stage=Math.max(m.stage,1);m.step=5;S.view='flow';toast('Approved – pack is final');render();break;
+    case 'sendBack':{const note=$('#apNote').value.trim();if(!note){toast('Add a note so the law clerk knows what to change');return}m.status='Sent back';m.note=note;m.history.unshift({who:'Lawyer',what:'Sent back: '+note,when:'14 Dec 2026'});S.view='list';S.cur=null;toast('Sent back to the law clerk');render();break}
+    case 'stageDone':m.stage++;render();break;
+    case 'addNote':{const t=$('#noteText').value.trim();if(!t)return;S.notes.push({where:S.view==='flow'?`${title(M())} · ${STEPS[M().step]}`:S.view,text:t});renderNotes();break}
+    case 'copyNotes':{const txt=S.notes.map(n=>`[${n.where}] ${n.text}`).join('\n');navigator.clipboard?.writeText(txt).then(()=>toast('Notes copied')).catch(()=>toast('Copy failed – select and copy manually'));break}
+  }
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.dataset.act==='role'){S.role=el.value;render();toast('Now testing as '+S.role);return}
+  if(el.dataset.act==='client'){const m=M();m.clientId=el.value;const c=CLIENTS.find(x=>x.id===el.value);if(c)Object.assign(m.p1,{name:c.name,born:c.born,dob:c.dob,sex:c.sex,occ:c.occ,addr:c.addr});render();return}
+  if(el.dataset.check){touched(el.dataset.check);setP(M(),el.dataset.check,el.checked);render();return}
+  if(el.dataset.bind){const m=M();const path=el.dataset.bind;touched(path);if(path.startsWith('scans.')){const k=path.split('.')[1];m.scans[k]=m.scans[k]||{ok:false};}setP(m,path,el.value);renderKeepFocus();}
+});
+/* re-render after focus has moved (e.g. Tab), then put the cursor back where it was */
+const FOC='#content input,#content select,#content textarea,#content button';
+function renderKeepFocus(){setTimeout(()=>{const a=document.activeElement;const key=a&&a.dataset&&a.dataset.bind;const idx=[...document.querySelectorAll(FOC)].indexOf(a);let sel=null;try{sel=key&&a.selectionStart!=null?[a.selectionStart,a.selectionEnd]:null}catch(_){}
+  const y=window.scrollY;render();window.scrollTo(0,y);
+  let n=key?document.querySelector(`[data-bind="${CSS.escape(key)}"]`):null;
+  if(!n&&idx>=0)n=document.querySelectorAll(FOC)[idx];
+  if(n){n.focus({preventScroll:true});try{if(sel)n.setSelectionRange(sel[0],sel[1])}catch(_){}}},0)}
+document.addEventListener('input',e=>{const el=e.target;if(el.dataset.bind&&el.tagName!=='SELECT'){const m=M();const path=el.dataset.bind;if(path.startsWith('scans.')){const k=path.split('.')[1];m.scans[k]=m.scans[k]||{ok:false};}setP(m,path,el.value);}});
+$('#notesBtn').addEventListener('click',()=>{S.notesOpen=!S.notesOpen;renderNotes()});
+render();
+</script>
+</body>
+</html>
